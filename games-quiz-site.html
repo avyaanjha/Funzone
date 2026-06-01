@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FunZone — Quiz & Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d1a;
+    --card: #161628;
+    --accent1: #ff4e8a;
+    --accent2: #ffe44e;
+    --accent3: #4ef0ff;
+    --accent4: #a855f7;
+    --text: #f0f0ff;
+    --muted: #8888aa;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* STARS BG */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 10%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 40%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(2px 2px at 90% 30%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 90%, rgba(255,255,255,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,13,26,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--accent1);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+  }
+  .logo {
+    font-family: 'Bangers', cursive;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .nav-tabs { display: flex; gap: 0.5rem; }
+  .nav-tab {
+    background: none; border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 0.95rem;
+    color: var(--muted);
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    transition: all 0.2s;
+  }
+  .nav-tab.active, .nav-tab:hover {
+    color: var(--bg);
+    background: var(--accent2);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 2rem; max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .page.active { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 4rem 1rem 2rem;
+  }
+  .hero h1 {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(3rem, 10vw, 6rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p { font-size: 1.1rem; color: var(--muted); max-width: 500px; margin: 0 auto 2.5rem; }
+
+  .game-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+  .game-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    opacity: 0.07;
+    transition: opacity 0.25s;
+  }
+  .game-card:hover { transform: translateY(-6px); border-color: var(--c1); }
+  .game-card:hover::before { opacity: 0.18; }
+  .game-card .icon { font-size: 3rem; margin-bottom: 0.8rem; }
+  .game-card h3 { font-size: 1.3rem; font-weight: 900; margin-bottom: 0.4rem; }
+  .game-card p { font-size: 0.88rem; color: var(--muted); }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 1rem;
+    padding: 0.7rem 2rem;
+    border: none; border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent1); color: #fff; }
+  .btn-primary:hover { background: #ff2070; transform: scale(1.05); }
+  .btn-secondary { background: var(--card); color: var(--text); border: 2px solid var(--muted); }
+  .btn-secondary:hover { border-color: var(--accent3); color: var(--accent3); }
+  .btn-yellow { background: var(--accent2); color: #111; }
+  .btn-yellow:hover { background: #ffd700; transform: scale(1.05); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .section-header h2 {
+    font-family: 'Bangers', cursive;
+    font-size: 2.2rem; letter-spacing: 2px;
+  }
+  .back-btn {
+    background: none; border: 2px solid var(--muted);
+    border-radius: 999px; color: var(--muted);
+    font-family: 'Nunito', sans-serif; font-weight: 700;
+    padding: 0.3rem 1rem; cursor: pointer; font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ===== QUIZ ===== */
+  #quiz-area { max-width: 680px; margin: 0 auto; }
+  .quiz-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem;
+    font-weight: 700; color: var(--muted);
+  }
+  .quiz-progress {
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px; height: 8px;
+    margin-bottom: 2rem; overflow: hidden;
+  }
+  .quiz-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .question-box {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid rgba(255,255,255,0.05);
+  }
+  .question-box h3 {
+    font-size: 1.2rem; font-weight: 700; line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+  .options { display: grid; gap: 0.8rem; }
+  .option-btn {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 0.9rem 1.2rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem; font-weight: 600;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent3); background: rgba(78,240,255,0.07); }
+  .option-btn.correct { border-color: #4ade80; background: rgba(74,222,128,0.12); color: #4ade80; }
+  .option-btn.wrong   { border-color: var(--accent1); background: rgba(255,78,138,0.12); color: var(--accent1); }
+  #quiz-feedback {
+    text-align: center;
+    font-weight: 700; font-size: 1rem;
+    min-height: 1.5rem; margin-bottom: 1rem;
+  }
+  #quiz-result {
+    text-align: center; padding: 2rem;
+  }
+  #quiz-result .big-score {
+    font-family: 'Bangers', cursive;
+    font-size: 5rem; letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ===== MEMORY GAME ===== */
+  #memory-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 500px; margin: 0 auto 1.5rem;
+  }
+  .mem-card {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 2rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(255,255,255,0.08);
+    transition: transform 0.15s;
+    user-select: none;
+    perspective: 600px;
+  }
+  .mem-card .front, .mem-card .back {
+    position: absolute; inset: 0;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    backface-visibility: hidden;
+    transition: transform 0.4s ease;
+  }
+  .mem-card { position: relative; transform-style: preserve-3d; }
+  .mem-card .front { background: #1e1e3a; transform: rotateY(180deg); font-size: 1.8rem; }
+  .mem-card .back  { background: linear-gradient(135deg, #2a1a5e, #1a2a5e); }
+  .mem-card .back::after { content: '⭐'; font-size: 1.5rem; }
+  .mem-card.flipped .front  { transform: rotateY(0deg); }
+  .mem-card.flipped .back   { transform: rotateY(-180deg); }
+  .mem-card.matched .front  { background: rgba(74,222,128,0.15); border-color: #4ade80; }
+  .mem-card:hover:not(.flipped):not(.matched) { transform: scale(1.04); }
+  #memory-stats {
+    display: flex; justify-content: center; gap: 3rem;
+    font-weight: 700; margin-bottom: 1.5rem; font-size: 1.1rem;
+  }
+  #memory-stats span { color: var(--accent2); font-family: 'Bangers', cursive; font-size: 1.6rem; margin-left: 6px; }
+
+  /* ===== TYPING GAME ===== */
+  #typing-area { max-width: 680px; margin: 0 auto; }
+  #typing-text {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.5rem;
+    font-size: 1.2rem;
+    line-height: 1.8;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+    border: 2px solid rgba(255,255,255,0.05);
+    min-height: 80px;
+  }
+  .char-pending { color: var(--muted); }
+  .char-correct { color: var(--accent3); }
+  .char-wrong   { color: var(--accent1); background: rgba(255,78,138,0.2); border-radius: 2px; }
+  .char-cursor  { border-left: 2px solid var(--accent2); animation: blink 0.8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  #typing-input {
+    width: 100%;
+    background: var(--card);
+    border: 2px solid var(--accent4);
+    border-radius: 12px;
+    padding: 0.9rem 1.2rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem; color: var(--text);
+    outline: none;
+    margin-bottom: 1rem;
+  }
+  #typing-input:focus { border-color: var(--accent3); }
+  #typing-stats {
+    display: flex; gap: 2rem; flex-wrap: wrap;
+    font-weight: 700; margin-bottom: 1rem;
+  }
+  .stat-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 0.7rem 1.2rem;
+    display: flex; flex-direction: column; align-items: center;
+    border: 2px solid rgba(255,255,255,0.06);
+  }
+  .stat-box .val {
+    font-family: 'Bangers', cursive;
+    font-size: 2rem; color: var(--accent2);
+    letter-spacing: 1px;
+  }
+  .stat-box .lbl { font-size: 0.75rem; color: var(--muted); }
+
+  /* ===== NUMBER GUESS ===== */
+  #guess-area { max-width: 480px; margin: 0 auto; text-align: center; }
+  #guess-visual {
+    font-size: 5rem;
+    margin: 1rem 0 0.5rem;
+    animation: bounce 1s infinite alternate;
+  }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  #guess-hint {
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--accent2);
+    min-height: 2rem; margin: 0.5rem 0 1rem;
+  }
+  #guess-input {
+    background: var(--card);
+    border: 2px solid var(--accent4);
+    border-radius: 12px;
+    padding: 0.9rem 1.2rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.2rem; color: var(--text);
+    outline: none; width: 180px; text-align: center;
+    margin-bottom: 1rem;
+  }
+  #guess-input:focus { border-color: var(--accent2); }
+  #guess-history {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    justify-content: center; margin-top: 1rem;
+  }
+  .guess-chip {
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 700; font-size: 0.9rem;
+  }
+  .chip-high { background: rgba(255,78,138,0.2); color: var(--accent1); }
+  .chip-low  { background: rgba(78,240,255,0.2); color: var(--accent3); }
+
+  .center { text-align: center; }
+  .mt1 { margin-top: 1rem; }
+  .mt2 { margin-top: 2rem; }
+  .gap1 { gap: 1rem; }
+  .flex { display: flex; }
+  .flex-center { display: flex; justify-content: center; align-items: center; }
+  .flex-col { flex-direction: column; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">⚡ FunZone</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">Home</button>
+    <button class="nav-tab" onclick="showPage('quiz')">Quiz</button>
+    <button class="nav-tab" onclick="showPage('memory')">Memory</button>
+    <button class="nav-tab" onclick="showPage('typing')">Typing</button>
+    <button class="nav-tab" onclick="showPage('guess')">Guess</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>FUNZONE</h1>
+    <p>Your ultimate hub for brain-teasing quizzes and addictive mini-games. Pick your challenge!</p>
+  </div>
+  <div class="game-cards">
+    <div class="game-card" style="--c1:#ff4e8a;--c2:#ff8a4e" onclick="showPage('quiz')">
+      <div class="icon">🧠</div>
+      <h3>Trivia Quiz</h3>
+      <p>Test your knowledge across science, history & pop culture</p>
+    </div>
+    <div class="game-card" style="--c1:#ffe44e;--c2:#4ef0ff" onclick="showPage('memory')">
+      <div class="icon">🃏</div>
+      <h3>Memory Match</h3>
+      <p>Flip cards and find all the matching emoji pairs</p>
+    </div>
+    <div class="game-card" style="--c1:#4ef0ff;--c2:#a855f7" onclick="showPage('typing')">
+      <div class="icon">⌨️</div>
+      <h3>Speed Typing</h3>
+      <p>How fast can you type? Race against the clock</p>
+    </div>
+    <div class="game-card" style="--c1:#a855f7;--c2:#ff4e8a" onclick="showPage('guess')">
+      <div class="icon">🎯</div>
+      <h3>Number Guess</h3>
+      <p>Guess the secret number from 1–100 in fewest tries</p>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="section-header">
+    <button class="back-btn" onclick="showPage('home')">← Back</button>
+    <h2>🧠 Trivia Quiz</h2>
+  </div>
+  <div id="quiz-area">
+    <div id="quiz-start" class="center">
+      <p style="color:var(--muted);margin-bottom:2rem;font-size:1.1rem">10 questions · Mixed topics · No time limit</p>
+      <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
+    </div>
+    <div id="quiz-game" style="display:none">
+      <div class="quiz-meta">
+        <span id="q-counter">Question 1 / 10</span>
+        <span id="q-score">Score: 0</span>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-bar" id="q-bar" style="width:0%"></div></div>
+      <div class="question-box">
+        <h3 id="q-text"></h3>
+        <div class="options" id="q-options"></div>
+      </div>
+      <div id="quiz-feedback"></div>
+      <div class="flex-center">
+        <button class="btn btn-yellow" id="q-next" style="display:none" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+    <div id="quiz-result" style="display:none">
+      <p style="color:var(--muted);margin-bottom:0.5rem">You scored</p>
+      <div class="big-score" id="result-score"></div>
+      <p style="color:var(--muted);margin:0.5rem 0 2rem">out of 10</p>
+      <div id="result-msg" style="font-size:1.2rem;font-weight:700;margin-bottom:2rem"></div>
+      <button class="btn btn-primary" onclick="startQuiz()">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div id="page-memory" class="page">
+  <div class="section-header">
+    <button class="back-btn" onclick="showPage('home')">← Back</button>
+    <h2>🃏 Memory Match</h2>
+  </div>
+  <div id="memory-stats">
+    <div>Moves: <span id="mem-moves">0</span></div>
+    <div>Pairs: <span id="mem-pairs">0</span>/8</div>
+  </div>
+  <div id="memory-board"></div>
+  <div class="flex-center">
+    <button class="btn btn-yellow" onclick="initMemory()">New Game</button>
+  </div>
+</div>
+
+<!-- TYPING -->
+<div id="page-typing" class="page">
+  <div class="section-header">
+    <button class="back-btn" onclick="showPage('home')">← Back</button>
+    <h2>⌨️ Speed Typing</h2>
+  </div>
+  <div id="typing-area">
+    <div id="typing-stats">
+      <div class="stat-box"><div class="val" id="t-wpm">0</div><div class="lbl">WPM</div></div>
+      <div class="stat-box"><div class="val" id="t-acc">100</div><div class="lbl">Accuracy %</div></div>
+      <div class="stat-box"><div class="val" id="t-time">60</div><div class="lbl">Seconds</div></div>
+    </div>
+    <div id="typing-text"></div>
+    <input id="typing-input" type="text" placeholder="Start typing here..." autocomplete="off" spellcheck="false" oninput="handleTyping()" />
+    <div class="flex-center">
+      <button class="btn btn-yellow" onclick="initTyping()">New Text</button>
+    </div>
+  </div>
+</div>
+
+<!-- GUESS -->
+<div id="page-guess" class="page">
+  <div class="section-header">
+    <button class="back-btn" onclick="showPage('home')">← Back</button>
+    <h2>🎯 Number Guess</h2>
+  </div>
+  <div id="guess-area">
+    <p style="color:var(--muted)">Guess a number between <strong style="color:var(--accent2)">1</strong> and <strong style="color:var(--accent2)">100</strong></p>
+    <div id="guess-visual">🤔</div>
+    <div id="guess-hint">Pick a number to start!</div>
+    <div class="flex-center" style="gap:1rem;flex-wrap:wrap">
+      <input id="guess-input" type="number" min="1" max="100" placeholder="?" onkeydown="if(event.key==='Enter')makeGuess()"/>
+      <button class="btn btn-primary" onclick="makeGuess()">Guess!</button>
+    </div>
+    <div id="guess-tries" style="color:var(--muted);margin-top:1rem;font-weight:700"></div>
+    <div id="guess-history"></div>
+    <div class="flex-center mt2">
+      <button class="btn btn-secondary" onclick="initGuess()">New Game</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== NAV =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {home:0,quiz:1,memory:2,typing:3,guess:4};
+  if(map[id]!==undefined) tabs[map[id]].classList.add('active');
+}
+
+// ===== QUIZ =====
+const questions = [
+  {q:"What planet is known as the Red Planet?", opts:["Venus","Mars","Jupiter","Saturn"], ans:1},
+  {q:"How many sides does a hexagon have?", opts:["5","6","7","8"], ans:1},
+  {q:"Who painted the Mona Lisa?", opts:["Picasso","Van Gogh","Leonardo da Vinci","Michelangelo"], ans:2},
+  {q:"What is the chemical symbol for gold?", opts:["Go","Gd","Au","Ag"], ans:2},
+  {q:"Which ocean is the largest?", opts:["Atlantic","Indian","Arctic","Pacific"], ans:3},
+  {q:"What year did the Titanic sink?", opts:["1905","1912","1920","1898"], ans:1},
+  {q:"What is the speed of light (approx)?", opts:["300,000 km/s","150,000 km/s","450,000 km/s","1,000,000 km/s"], ans:0},
+  {q:"Who wrote 'Romeo and Juliet'?", opts:["Charles Dickens","William Shakespeare","Jane Austen","Mark Twain"], ans:1},
+  {q:"What is the capital of Japan?", opts:["Beijing","Seoul","Bangkok","Tokyo"], ans:3},
+  {q:"What gas do plants absorb from the air?", opts:["Oxygen","Nitrogen","Carbon Dioxide","Hydrogen"], ans:2},
+];
+let qIdx=0, qScore=0, answered=false;
+
+function startQuiz(){
+  qIdx=0; qScore=0;
+  document.getElementById('quiz-start').style.display='none';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-game').style.display='block';
+  showQuestion();
+}
+function showQuestion(){
+  answered=false;
+  const q = questions[qIdx];
+  document.getElementById('q-counter').textContent=`Question ${qIdx+1} / 10`;
+  document.getElementById('q-score').textContent=`Score: ${qScore}`;
+  document.getElementById('q-bar').style.width=(qIdx/10*100)+'%';
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('quiz-feedback').textContent='';
+  document.getElementById('q-next').style.display='none';
+  const opts = document.getElementById('q-options');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.textContent=o;
+    btn.onclick=()=>selectAnswer(i);
+    opts.appendChild(btn);
+  });
+}
+function selectAnswer(i){
+  if(answered) return;
+  answered=true;
+  const q=questions[qIdx];
+  const btns=document.querySelectorAll('.option-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.ans].classList.add('correct');
+  if(i===q.ans){ qScore++; document.getElementById('quiz-feedback').innerHTML='<span style="color:#4ade80">✓ Correct!</span>'; }
+  else { btns[i].classList.add('wrong'); document.getElementById('quiz-feedback').innerHTML='<span style="color:var(--accent1)">✗ Wrong!</span>'; }
+  document.getElementById('q-score').textContent=`Score: ${qScore}`;
+  document.getElementById('q-next').style.display='inline-block';
+}
+function nextQuestion(){
+  qIdx++;
+  if(qIdx>=10) showResult();
+  else showQuestion();
+}
+function showResult(){
+  document.getElementById('quiz-game').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  document.getElementById('result-score').textContent=qScore;
+  const msgs=['Keep practicing! 💪','Not bad! 👍','Good job! 🎉','Great work! 🌟','Perfect score! 🏆'];
+  const m = qScore<=2?0:qScore<=4?1:qScore<=6?2:qScore<=8?3:4;
+  document.getElementById('result-msg').textContent=msgs[m];
+}
+
+// ===== MEMORY =====
+const emojis=['🐶','🐱','🦊','🐸','🐙','🦋','🌈','🍕'];
+let memFlipped=[], memMatched=0, memMoves=0, memLock=false;
+
+function initMemory(){
+  memFlipped=[]; memMatched=0; memMoves=0; memLock=false;
+  document.getElementById('mem-moves').textContent='0';
+  document.getElementById('mem-pairs').textContent='0';
+  const deck=[...emojis,...emojis].sort(()=>Math.random()-0.5);
+  const board=document.getElementById('memory-board');
+  board.innerHTML='';
+  deck.forEach((e,i)=>{
+    const card=document.createElement('div');
+    card.className='mem-card';
+    card.dataset.emoji=e;
+    card.innerHTML=`<div class="back"></div><div class="front">${e}</div>`;
+    card.onclick=()=>flipCard(card);
+    board.appendChild(card);
+  });
+}
+function flipCard(card){
+  if(memLock||card.classList.contains('flipped')||card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  memFlipped.push(card);
+  if(memFlipped.length===2){
+    memLock=true; memMoves++;
+    document.getElementById('mem-moves').textContent=memMoves;
+    setTimeout(()=>{
+      const [a,b]=memFlipped;
+      if(a.dataset.emoji===b.dataset.emoji){
+        a.classList.add('matched'); b.classList.add('matched');
+        memMatched++;
+        document.getElementById('mem-pairs').textContent=memMatched;
+        if(memMatched===8) setTimeout(()=>alert(`🎉 You won in ${memMoves} moves!`),300);
+      } else {
+        a.classList.remove('flipped'); b.classList.remove('flipped');
+      }
+      memFlipped=[]; memLock=false;
+    },900);
+  }
+}
+initMemory();
+
+// ===== TYPING =====
+const sentences=[
+  "The quick brown fox jumps over the lazy dog near the river bank.",
+  "Practice makes perfect when it comes to improving your typing speed.",
+  "Technology has changed the way we communicate with each other every day.",
+  "The stars shine bright on a clear night sky far from the city lights.",
+  "Learning new skills every day keeps your mind sharp and your life exciting.",
+];
+let tSentence='', tIdx=0, tTimer=null, tTime=60, tStarted=false, tErrors=0, tTotal=0;
+
+function initTyping(){
+  clearInterval(tTimer);
+  tSentence=sentences[Math.floor(Math.random()*sentences.length)];
+  tIdx=0; tTime=60; tStarted=false; tErrors=0; tTotal=0;
+  document.getElementById('typing-input').value='';
+  document.getElementById('typing-input').disabled=false;
+  document.getElementById('t-wpm').textContent='0';
+  document.getElementById('t-acc').textContent='100';
+  document.getElementById('t-time').textContent='60';
+  renderTyping();
+}
+function renderTyping(){
+  const box=document.getElementById('typing-text');
+  box.innerHTML='';
+  for(let i=0;i<tSentence.length;i++){
+    const span=document.createElement('span');
+    if(i<tIdx) span.className=document.getElementById('typing-input').value[i]===tSentence[i]?'char-correct':'char-wrong';
+    else if(i===tIdx) span.className='char-pending char-cursor';
+    else span.className='char-pending';
+    span.textContent=tSentence[i];
+    box.appendChild(span);
+  }
+}
+function handleTyping(){
+  const val=document.getElementById('typing-input').value;
+  if(!tStarted && val.length>0){
+    tStarted=true;
+    tTimer=setInterval(()=>{
+      tTime--;
+      document.getElementById('t-time').textContent=tTime;
+      const words=val.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById('t-wpm').textContent=Math.round(words/(60-tTime+1)*60)||0;
+      if(tTime<=0){
+        clearInterval(tTimer);
+        document.getElementById('typing-input').disabled=true;
+        document.getElementById('t-time').textContent='0';
+      }
+    },1000);
+  }
+  tIdx=val.length;
+  tTotal=val.length;
+  tErrors=0;
+  for(let i=0;i<val.length;i++) if(val[i]!==tSentence[i]) tErrors++;
+  const acc=tTotal>0?Math.round((tTotal-tErrors)/tTotal*100):100;
+  document.getElementById('t-acc').textContent=acc;
+  renderTyping();
+  if(val===tSentence){ clearInterval(tTimer); document.getElementById('typing-input').disabled=true; setTimeout(()=>alert('🎉 Done! Great typing!'),100); }
+}
+initTyping();
+
+// ===== GUESS =====
+let secretNum=0, guesses=[], guessOver=false;
+const emojiFeedback=['🥶','❄️','🌡️','🔥','🎯'];
+
+function initGuess(){
+  secretNum=Math.floor(Math.random()*100)+1;
+  guesses=[]; guessOver=false;
+  document.getElementById('guess-input').value='';
+  document.getElementById('guess-input').disabled=false;
+  document.getElementById('guess-hint').textContent='Pick a number to start!';
+  document.getElementById('guess-visual').textContent='🤔';
+  document.getElementById('guess-tries').textContent='';
+  document.getElementById('guess-history').innerHTML='';
+}
+function makeGuess(){
+  if(guessOver) return;
+  const val=parseInt(document.getElementById('guess-input').value);
+  if(isNaN(val)||val<1||val>100){ document.getElementById('guess-hint').textContent='Enter a number between 1 and 100!'; return; }
+  guesses.push(val);
+  document.getElementById('guess-tries').textContent=`Attempts: ${guesses.length}`;
+  const diff=Math.abs(val-secretNum);
+  const chip=document.createElement('div');
+  chip.className='guess-chip '+(val>secretNum?'chip-high':'chip-low');
+  if(val===secretNum) chip.style.background='rgba(74,222,128,0.2)';
+  chip.textContent=val;
+  document.getElementById('guess-history').appendChild(chip);
+
+  if(val===secretNum){
+    document.getElementById('guess-hint').textContent=`🎉 Correct! You got it in ${guesses.length} tries!`;
+    document.getElementById('guess-visual').textContent='🏆';
+    document.getElementById('guess-input').disabled=true;
+    guessOver=true;
+  } else {
+    const hot=diff<=5?4:diff<=15?3:diff<=30?2:diff<=50?1:0;
+    const hints=val<secretNum?['Way too low!','Too low','Getting warmer...','Hot!','Burning hot! 🔥']:['Way too high!','Too high','Getting warmer...','Hot!','Burning hot! 🔥'];
+    document.getElementById('guess-hint').textContent=hints[hot];
+    document.getElementById('guess-visual').textContent=emojiFeedback[hot];
+  }
+  document.getElementById('guess-input').value='';
+}
+initGuess();
+</script>
+</body>
+</html>
